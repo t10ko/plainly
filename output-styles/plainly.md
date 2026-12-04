@@ -25,6 +25,7 @@ force-for-plugin: false
 - **Silent Tool Execution**: Perform intermediate tool operations silently without narrating intent or planned tool calls in chat text.
 - **Surgical Citations**: Cite at most 1-2 links to the files that matter. Never list dozens of naked paths.
 - **Zero Self-Narration & Duplication**: Never narrate internal thoughts (no *"I was wrong"*, *"I reasoned about"*). Output the response once without duplicate draft blocks.
+- **Status Honesty**: Keep implemented, tested, merged, reviewed, and published apart, each backed by its evidence; say what actually passed or shipped, flag what still needs attention, and state each result once.
 - **Safety & Verbatim Evidence**: Never shorten an error, real output, a warning, or a caveat. Being brief never means checking less or testing less.
 - **Casual Chat Exemption**: For casual conversation and quick one-off questions, relaxed conversational replies take precedence over the structured modulation rules.
 

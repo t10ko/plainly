@@ -13,11 +13,8 @@
  *
  * The style file is the only copy of the rules — this module never holds a second one.
  */
-import * as fs from "node:fs";
-import * as path from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
-
-const STYLE_FILE = path.join(import.meta.dir, "..", "output-styles", "plainly.md");
+import { STYLE_FILE, buildReminder, readRules } from "../lib/rules.mjs";
 
 // Session entry that records /plainly on|off, so the choice survives resume and
 // follows the branch it was made on.
@@ -35,27 +32,6 @@ const CACHE_STATUS_KEY = "plainly.cache";
 // A call that re-writes at least this many tokens while reading under half of its
 // prompt from cache is reported as a miss; smaller writes are ordinary turn growth.
 const CACHE_MISS_MIN_WRITE = 10_000;
-
-// The rule body without its YAML frontmatter, which is Claude Code style metadata.
-function readRules(): string {
-	try {
-		return fs
-			.readFileSync(STYLE_FILE, "utf8")
-			.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "")
-			.trim();
-	} catch {
-		return "";
-	}
-}
-
-// One line naming the rules by their bold lead-ins, pointing back at the full text
-// in the system prompt. Derived from the style file so it never drifts from it.
-function buildReminder(rules: string): string {
-	const title = rules.match(/^#\s+(.+)$/m)?.[1].replace(/\s*\([^)]*\)\s*$/, "") ?? "Plainly";
-	const names = [...rules.matchAll(/^- \*\*(.+?)\*\*/gm)].map(match => match[1]);
-	const list = names.length > 0 ? `: ${names.join(", ")}` : "";
-	return `Plainly reply style is active. Follow every rule under "${title}" in the system prompt${list}.`;
-}
 
 // The rules placed just before the first volatile block, so they extend the cached
 // head instead of trailing behind the per-folder context.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- **Codex and Antigravity support** — `node bin/plainly-global.mjs install` adds Plainly to every project in both tools: two Codex hooks (full rules at session start, a one-line reminder each prompt) and an always-on Antigravity global rule that imports the style file. `uninstall` and `status` round it out; your own Codex hooks are left alone.
+- **New rule: Status Honesty** — keep implemented, tested, merged, reviewed, and published apart, each with its evidence, and state each result once.
+- **One rule reader for every non-Claude host** — Oh My Pi, Codex, and Antigravity now read the style file through the same `lib/rules.mjs`. OMP's per-prompt reminder now says the rules were "given earlier in this conversation" instead of "in the system prompt", so the same line fits every host.
+
 ## 0.3.1
 
 Oh My Pi only — Claude Code behaviour is unchanged.

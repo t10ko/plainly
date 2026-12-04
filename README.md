@@ -167,12 +167,13 @@ burning CPU on tokens already known to be dead.
 
 ## The rules
 
-The full ruleset lives in [`output-styles/plainly.md`](output-styles/plainly.md) — 20 rules, readable in a minute.
+The full ruleset lives in [`output-styles/plainly.md`](output-styles/plainly.md) — 21 rules, readable in a minute.
 
 Beyond the four above, the ones you'll notice most:
 
 - **Define On First Use** — every acronym, file name, or internal label gets explained the first time it appears.
 - **Safety & Verbatim Evidence** — errors, warnings, and caveats are never shortened; being brief never means testing less.
+- **Status Honesty** — "implemented", "tested", "merged", and "published" are never blurred together; each claim comes with its evidence.
 - **Anti-Monotony Rhythm** — consecutive look-alike blocks are treated as a failure, not a default.
 - **Casual Chat Exemption** — greetings and quick asides stay conversational; the structure applies to substance, not small talk.
 - **Scope** — the rules govern chat replies only; code, commits, and files on disk keep their normal format.
@@ -272,6 +273,30 @@ Four things work differently from Claude Code:
 
 ---
 
+## Codex and Antigravity
+
+Neither tool reads Claude Code marketplaces, so Plainly installs itself into their global settings from a clone of this repo:
+
+```bash
+git clone https://github.com/t10ko/plainly.git ~/plainly
+node ~/plainly/bin/plainly-global.mjs install
+```
+
+It sets up every tool whose settings folder already exists on your machine, and it applies to every project:
+
+| Tool | What it adds |
+|---|---|
+| Codex | Two hooks in `~/.codex/hooks.json` (or `$CODEX_HOME`): the full rules when a session starts, then a one-line reminder on each prompt |
+| Antigravity | An always-on global rule, `~/.gemini/config/rules/plainly.md`, that imports the style file |
+
+Both point at the clone's style file, so `git pull` in `~/plainly` updates them, and there is no second copy of the rules to drift.
+
+> **Warning:** Codex runs a new hook only after you trust it. Open Codex once and approve the two Plainly hooks under `/hooks`.
+
+`status` shows where it is installed; your own hooks in the same file are left alone.
+
+---
+
 ## How it differs from similar plugins
 
 Two plugins already shape Claude Code's output. `plainly` overlaps with both and takes the opposite bet on structure.
@@ -302,6 +327,12 @@ On Oh My Pi:
 ```bash
 omp plugin uninstall plainly@plainly
 omp plugin marketplace remove plainly
+```
+
+On Codex and Antigravity:
+
+```bash
+node ~/plainly/bin/plainly-global.mjs uninstall
 ```
 
 ---
