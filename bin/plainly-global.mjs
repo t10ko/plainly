@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Installs Plainly for every project on this machine in the hosts that have no
 // Claude Code plugin system: Codex (two user-level hooks) and Antigravity (one
-// always-on global rule). Both point back at this checkout's style file, so a
-// `git pull` here updates every host and no second copy of the rules exists.
+// always-on global rule). Both point back at this checkout's rule files (the style
+// and the show-me skill), so a `git pull` here updates every host and no second
+// copy of the rules exists.
 //
 //   node bin/plainly-global.mjs install     add Plainly to every host found
 //   node bin/plainly-global.mjs uninstall   remove it again
@@ -13,7 +14,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import { STYLE_FILE, buildReminder, readRules } from "../lib/rules.mjs";
+import { SHOW_ME_FILE, STYLE_FILE, buildReminder, readRules } from "../lib/rules.mjs";
 
 const SCRIPT = fileURLToPath(import.meta.url);
 const CODEX_HOME = process.env.CODEX_HOME || path.join(os.homedir(), ".codex");
@@ -68,12 +69,12 @@ function uninstallCodex() {
 }
 
 // Antigravity inlines an `@[label](path)` import, so the rule file holds only the
-// always-on trigger and a pointer to the style file.
+// always-on trigger and pointers to the style file and the show-me skill.
 function installAntigravity() {
 	fs.mkdirSync(path.dirname(ANTIGRAVITY_RULE), { recursive: true });
 	fs.writeFileSync(
 		ANTIGRAVITY_RULE,
-		`---\ntrigger: always_on\n---\n\n@[Plainly reply rules](${STYLE_FILE})\n`,
+		`---\ntrigger: always_on\n---\n\n@[Plainly reply rules](${STYLE_FILE})\n\n@[Plainly show-me rules](${SHOW_ME_FILE})\n`,
 	);
 	return `Antigravity: global rule written to ${ANTIGRAVITY_RULE}.`;
 }

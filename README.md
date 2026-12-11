@@ -180,6 +180,26 @@ Beyond the four above, the ones you'll notice most:
 
 ---
 
+## Show me
+
+Plainly also makes sure you can **see** what a reply talks about, not only read about it. Its rules live in the show-me skill, [`skills/show-me/SKILL.md`](skills/show-me/SKILL.md), and Plainly adds them to every reply:
+
+- **Everything with a shape gets shown** — a flow becomes a text diagram, a change becomes before → after, a choice becomes a table, a screen becomes a rough sketch.
+- **The simplest form that works** — plain Markdown first; an image, chart, screenshot, or recording only when it shows the thing more clearly and the tool can make it.
+- **Pictures replace words, not the answer** — the first sentence still answers, and sentences the picture makes unnecessary are cut.
+- **Nothing forced** — a plain fact, a yes/no, or small talk gets no picture.
+
+To show something again, more clearly, run it yourself:
+
+```text
+/plainly:show-me                   # the last reply
+/plainly:show-me how retries work  # a topic you name
+```
+
+`/plainly:show-me` is a Claude Code command. In Oh My Pi, Codex, and Antigravity the same rules are already on with every reply, so asking "show me …" does the same.
+
+---
+
 ## Use it in every project
 
 Installed at user scope, the plugin makes the style *available* in every project, but selecting it is a separate setting: `/output-style` and `/config` save it to the current project's `.claude/settings.local.json` and nowhere else.
@@ -216,7 +236,7 @@ To set up a repository for your whole team, commit this as its `.claude/settings
 
 An output style is loaded **once**, at session start, into the cached system prompt. In a long session its influence fades and replies drift back toward prose.
 
-`plainly` ships a `UserPromptSubmit` hook that re-states the rules each turn so they stay in recent context.
+`plainly` ships a `UserPromptSubmit` hook that re-states the rules each turn so they stay in recent context. It also adds the [show-me](#show-me) rules, which an output style cannot pull in from another file.
 
 **It stays silent unless Plainly is actually your active style.** A plugin hook fires whenever the plugin is *enabled*, not when the style is *selected* — so the hook resolves `outputStyle` from your settings files (local → project → user) and prints nothing unless that's Plainly — `plainly:Plainly`, or `Plainly` for a hand-copied style file.
 
@@ -233,6 +253,8 @@ To keep the style without the hook, skip the plugin: copy [`output-styles/plainl
 ```json
 { "outputStyle": "Plainly" }
 ```
+
+> **Note:** Without the hook you also lose show-me on every reply, since the hook is what adds it.
 
 ### Forcing it on
 
@@ -257,7 +279,7 @@ omp plugin install plainly@plainly
 
 Inside a session, `/marketplace add t10ko/plainly` and `/marketplace install plainly@plainly` do the same; restart OMP afterwards, since it loads new extensions at startup.
 
-OMP has no output styles and does not run Claude Code hooks, so the plugin ships a small OMP extension, [`omp/plainly.ts`](omp/plainly.ts). It reads the same [`output-styles/plainly.md`](output-styles/plainly.md) and, on every prompt you send:
+OMP has no output styles and does not run Claude Code hooks, so the plugin ships a small OMP extension, [`omp/plainly.ts`](omp/plainly.ts). It reads the same [`output-styles/plainly.md`](output-styles/plainly.md) and [show-me](#show-me) rules and, on every prompt you send:
 
 - **adds the rules to the system prompt**, the job the output style does in Claude Code;
 - **adds a one-line reminder after your prompt** that names the rules, the job the reinforcement hook does.
@@ -287,9 +309,11 @@ It sets up every tool whose settings folder already exists on your machine, and 
 | Tool | What it adds |
 |---|---|
 | Codex | Two hooks in `~/.codex/hooks.json` (or `$CODEX_HOME`): the full rules when a session starts, then a one-line reminder on each prompt |
-| Antigravity | An always-on global rule, `~/.gemini/config/rules/plainly.md`, that imports the style file |
+| Antigravity | An always-on global rule, `~/.gemini/config/rules/plainly.md`, that imports the style file and the show-me skill |
 
-Both point at the clone's style file, so `git pull` in `~/plainly` updates them, and there is no second copy of the rules to drift.
+Both point at the clone's rule files, so `git pull` in `~/plainly` updates them, and there is no second copy of the rules to drift.
+
+> **Note:** Upgrading from 0.4.0? Run `install` once more so Antigravity's rule also imports show-me; Codex picks it up on its own.
 
 > **Warning:** Codex runs a new hook only after you trust it. Open Codex once and approve the two Plainly hooks under `/hooks`.
 

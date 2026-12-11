@@ -11,7 +11,8 @@
  * one line rather than a fresh copy of every rule piling up in history each turn.
  * A footer status shows each model call's cache use so a regression is visible.
  *
- * The style file is the only copy of the rules — this module never holds a second one.
+ * The style file and the show-me skill are the only copies of the rules — this
+ * module never holds a second one.
  */
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import { STYLE_FILE, buildReminder, readRules } from "../lib/rules.mjs";

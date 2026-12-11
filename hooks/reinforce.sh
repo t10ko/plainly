@@ -3,7 +3,9 @@
 #
 # An output style is read once, at session start, and lives in the cached system
 # prompt. Over a long session adherence decays. This hook re-states the rules on
-# every turn so they stay in recent context.
+# every turn so they stay in recent context. It also adds the show-me skill's
+# rules, which Plainly applies to every reply and which the style file cannot
+# include itself.
 #
 # It must stay silent unless Plainly is actually the active output style: a plugin
 # hook fires whenever the plugin is ENABLED, not when the style is SELECTED, and
@@ -12,6 +14,7 @@
 set -uo pipefail
 
 STYLE_FILE="${CLAUDE_PLUGIN_ROOT:-}/output-styles/plainly.md"
+SHOW_ME_FILE="${CLAUDE_PLUGIN_ROOT:-}/skills/show-me/SKILL.md"
 [ -r "$STYLE_FILE" ] || exit 0
 
 # Read .outputStyle out of a settings file. jq when available, sed otherwise, so
@@ -57,6 +60,14 @@ if [ "${PLAINLY_REINFORCE:-0}" != "1" ]; then
   esac
 fi
 
-# Print the rule body, stripping the YAML frontmatter. The style file is the only
-# copy of the rules — this hook never holds a second one.
-awk 'f; /^---$/ { c++; if (c == 2) f = 1 }' "$STYLE_FILE" | sed '/./,$!d'
+# Print a rule file's body, stripping the YAML frontmatter. The style file and the
+# show-me skill are the only copies of the rules — this hook never holds a second one.
+print_body() {
+  awk 'f; /^---$/ { c++; if (c == 2) f = 1 }' "$1" | sed '/./,$!d'
+}
+
+print_body "$STYLE_FILE"
+if [ -r "$SHOW_ME_FILE" ]; then
+  printf '\n'
+  print_body "$SHOW_ME_FILE"
+fi
