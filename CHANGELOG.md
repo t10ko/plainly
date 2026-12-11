@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- **Show me, on every reply** — a new show-me skill (`skills/show-me/SKILL.md`) makes sure the reader can see what a reply talks about: anything with a shape is shown in the simplest form that works (example, before → after, text diagram, table, sketch), with images, charts, screenshots, or recordings only when they show it more clearly. A plain fact, a yes/no, or small talk gets no picture.
+- **Applied by default, runnable by hand** — the Claude Code hook, the Oh My Pi extension, the Codex hooks, and the Antigravity rule all add the show-me rules to every reply; `/plainly:show-me [topic]` in Claude Code shows the last reply or a named topic again, more clearly.
+- **The per-prompt reminder names both rule sets** — it now points at "How to write to the user" and "Show me" and lists the show-me rules by name.
+- **Antigravity users:** run `node bin/plainly-global.mjs install` again so the global rule also imports show-me. Codex and Oh My Pi pick it up without a reinstall.
+
 ## 0.4.0
 
 - **Codex and Antigravity support** — `node bin/plainly-global.mjs install` adds Plainly to every project in both tools: two Codex hooks (full rules at session start, a one-line reminder each prompt) and an always-on Antigravity global rule that imports the style file. `uninstall` and `status` round it out; your own Codex hooks are left alone.
